@@ -1,0 +1,81 @@
+#   docker compose up -d                  # db + api + mlflow
+#   docker compose --profile full up -d   # + frontend
+# Postgres queda en localhost:5433 (no 5432): otro Postgres con reinicio automático le
+# quitaba el puerto al arrancar Docker y Prisma fallaba con «Authentication failed for user ato».
+# `unless-stopped`: el stack vuelve solo al reiniciar Docker Desktop; `docker compose stop` lo respeta.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ato
+      POSTGRES_PASSWORD: ato
+      POSTGRES_DB: ato
+    ports:
+      - "${ATALAYA_DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ato"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: ./backend
+    # reconstruye en cada up: sin esto servía una imagen de junio
+    pull_policy: build
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  mlflow:
+    # sin él, la API apuntaba a un host inexistente (DNS de 4-8 s por ciclo)
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    restart: unless-stopped
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflowdata:/mlflow
+
+  frontend:
+    profiles: ["full"]
+    build: ./frontend
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      DATABASE_URL: postgresql://ato:ato@db:5432/ato?schema=public
+      # valida la cookie de sesión con la misma clave que firma el JWT
+      SECRET_KEY: ${SECRET_KEY}
+
+volumes:
+  pgdata:
+  mlflowdata:

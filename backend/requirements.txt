@@ -1,0 +1,21 @@
+# API runtime (mantener liviano: lo que el contenedor de la API necesita para arrancar)
+# pins exactos: lo que pasa los tests es lo que despliega la imagen
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+pydantic==2.13.5
+pydantic-settings==2.15.0
+PyJWT==2.15.0
+# Nota: la persistencia operacional (usuarios/casos en Postgres) la maneja el frontend
+# Next.js con Prisma; FastAPI queda como servicio de ML puro.
+
+# Inferencia del modelo exportado (carga y ejecuta el artefacto XGBoost en /score).
+# pins exactos = entorno de entrenamiento (requirements-ml.txt)
+numpy==2.4.6
+joblib==1.6.0
+# -cpu: sin CUDA/NCCL (483 MB menos en Linux), mismo `import xgboost`
+xgboost-cpu==3.2.0
+# loop adaptativo runtime
+river==0.26.1
+scikit-learn==1.9.1
+# cliente de tracking (sin servidor ni flavors): registra los ciclos champion-challenger
+mlflow-skinny==3.16.1

@@ -1,0 +1,33 @@
+[project]
+name = "ato-detection-backend"
+version = "0.1.0"
+description = "Sistema adaptativo de detección de fraude por apropiación de cuenta (ATO) - Backend"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "W", "C4", "SIM"]
+ignore = ["B008"]  # FastAPI usa llamadas en defaults (Depends/Query)
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    # Deprecación de terceros (opentelemetry, vía mlflow); fuera de nuestro control.
+    "ignore:SelectableGroups dict interface is deprecated:DeprecationWarning",
+]

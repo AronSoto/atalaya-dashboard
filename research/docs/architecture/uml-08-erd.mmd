@@ -1,0 +1,59 @@
+---
+title: ERD — Persistencia operacional (Prisma sobre PostgreSQL)
+---
+erDiagram
+    USERS {
+        int id PK
+        string user_id UK "SHA-256 truncado con sal"
+        int n_logins
+        string_array countries
+        string home_country "país modal"
+        int n_countries
+        string_array devices
+        float failed_rate
+        float attack_ip_rate
+        boolean is_ato
+        float avg_rtt_ms "nullable"
+        float risk_max "define la banda de riesgo"
+        float risk_mean
+        json recent "últimos ~6 eventos"
+        json shap "SHAP del login de mayor riesgo y ese acceso"
+        datetime created_at
+    }
+    LOGIN_EVENTS {
+        int id PK
+        string user_id FK "ON DELETE CASCADE"
+        datetime time "marca original del RBA, no se desplaza"
+        string country "nullable"
+        string device "nullable"
+        boolean success
+        float risk "0-1 del modelo servido"
+    }
+    REPORTS {
+        int id PK
+        string code UK "ATO-3xxx"
+        string user_id UK "un reporte por cuenta"
+        float risk_score
+        string decision "allow | step_up | block"
+        string action "notify | partial | total | false_positive"
+        json shap "contribuciones congeladas al abrir el caso"
+        string status "investigating | resolved"
+        string reason
+        string country
+        string notes
+        datetime created_at
+        datetime updated_at
+        datetime resolved_at
+    }
+    SURVEY_RESPONSES {
+        string id PK
+        string respondent "identificador correlativo"
+        int q1_a_q19 "19 ítems Likert 1-5"
+        string open1
+        string open2
+        string open3
+        boolean simulated "piloto simulado: fuera del ISA"
+        datetime created_at
+    }
+    USERS ||--o{ LOGIN_EVENTS : "registra sus accesos"
+    USERS ||--o| REPORTS : "genera a lo sumo un"

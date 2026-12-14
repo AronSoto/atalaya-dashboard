@@ -1,0 +1,22 @@
+---
+title: Despliegue — docker compose
+---
+flowchart TB
+    subgraph host["Host / servidor"]
+        subgraph net["Red del compose"]
+            fe["<b>frontend</b><br/><i>[contenedor · Node 22]</i><br/>Next.js standalone :3000"]
+            api["<b>api</b><br/><i>[contenedor · Python 3.11]</i><br/>uvicorn :8000<br/>healthcheck /health"]
+            db[("<b>db</b><br/><i>[contenedor]</i><br/>postgres:16-alpine :5432<br/>volumen pgdata")]
+            ml[("<b>mlflow</b><br/><i>[contenedor · perfil full]</i><br/>servidor :5000<br/>volumen mlflowdata")]
+        end
+        vol[/"backend/app/artifacts/<br/>scorer.joblib"/]
+    end
+    browser["Navegador del<br/>administrador"]
+
+    browser -->|":3000"| fe
+    browser -->|":5000 (historial de modelos)"| ml
+    fe -->|"NEXT_PUBLIC_API_URL"| api
+    fe -->|"DATABASE_URL"| db
+    api -->|"MLFLOW_TRACKING_URI=http#58;//mlflow#58;5000"| ml
+    api --- vol
+    api -.->|"depends_on: service_healthy"| db

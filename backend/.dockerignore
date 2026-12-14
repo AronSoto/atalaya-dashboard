@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+tests/
+*.md
+requirements-ml.txt
+requirements-dev.txt
+# estado de runtime del loop (no se hornea)
+app/data/feedback.jsonl
+app/data/retrain_history.jsonl
+app/artifacts/*.prev.joblib

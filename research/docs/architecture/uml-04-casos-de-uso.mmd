@@ -1,0 +1,27 @@
+---
+title: Casos de uso — Administrador de fraude
+---
+flowchart LR
+    admin(["Administrador<br/>de fraude"])
+    plataforma(["Plataforma<br/>digital"])
+
+    subgraph sistema["Atalaya"]
+        uc1(["Evaluar el riesgo<br/>de un acceso"])
+        uc2(["Consultar la explicación<br/>SHAP del puntaje"])
+        uc3(["Revisar el perfil<br/>de un usuario"])
+        uc4(["Registrar la decisión<br/>como reporte"])
+        uc5(["Etiquetar un caso<br/>(alimenta el reentreno)"])
+        uc6(["Monitorear el drift<br/>y la adaptación"])
+        uc7(["Comparar la calidad<br/>de los modelos"])
+        uc8(["Responder la encuesta<br/>de satisfacción"])
+    end
+
+    plataforma --> uc1
+    admin --> uc3
+    admin --> uc4
+    admin --> uc6
+    admin --> uc7
+    admin --> uc8
+    uc3 -.->|"«include»"| uc2
+    uc4 -.->|"«include»"| uc5
+    uc2 -.->|"«extend»"| uc1

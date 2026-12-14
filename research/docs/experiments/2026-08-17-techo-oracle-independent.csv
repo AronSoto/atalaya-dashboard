@@ -1,0 +1,10 @@
+seed,rule_shift,train_n,pre_drift_auprc,target,oracle_mean,oracle_max,reachable
+42,independent,6000,0.9211,0.875,0.7129,0.7702,False
+42,independent,9000,0.9211,0.875,0.7264,0.7835,False
+42,independent,12000,0.9211,0.875,0.7568,0.8016,False
+7,independent,6000,0.3795,0.3605,0.5023,0.6533,True
+7,independent,9000,0.3795,0.3605,0.5344,0.6662,True
+7,independent,12000,0.3795,0.3605,0.5434,0.6914,True
+2026,independent,6000,0.729,0.6925,0.6653,0.7657,True
+2026,independent,9000,0.729,0.6925,0.6434,0.7545,True
+2026,independent,12000,0.729,0.6925,0.7175,0.7548,True

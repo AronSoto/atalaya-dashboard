@@ -1,0 +1,58 @@
+# ─── Secrets / entorno ───
+.env
+.env.*
+!*.example
+
+# ─── Claude (docs de trabajo + skills, local — NO se versiona) ───
+.claude/
+
+# ─── Skill externo ui-ux-pro-max (puede contener token/licencia) ───
+.uipro/
+.uipro.json
+uipro.config.local.*
+
+# ─── Python ───
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ─── ML / experimentos ───
+mlruns/
+mlartifacts/
+*.pkl
+*.pt
+*.joblib
+
+# ─── Datos (no versionar datasets grandes) ───
+research/data/raw/
+research/data/processed/
+*.csv
+*.parquet
+# Excepción: la evidencia fechada de los experimentos SÍ se versiona (regla 7 de 00-PROYECTO.md).
+!research/docs/experiments/*.csv
+
+# ─── Estado de runtime del loop adaptativo (regenerable) ───
+backend/app/data/feedback.jsonl
+backend/app/data/retrain_history.jsonl
+
+# ─── Node / Next.js ───
+.vscode/
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# ─── Capturas y logs de Playwright MCP (revisiones en el navegador) ───
+.playwright-mcp/
+
+# ─── OS / IDE ───
+.DS_Store
+Thumbs.db
+.idea/

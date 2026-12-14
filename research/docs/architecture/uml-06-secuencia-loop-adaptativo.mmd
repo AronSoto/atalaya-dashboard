@@ -1,0 +1,40 @@
+---
+title: Secuencia — Loop adaptativo (detección, reentreno y promoción)
+---
+sequenceDiagram
+    actor Admin as Administrador
+    participant FE as Consola Atalaya
+    participant API as FastAPI
+    participant AL as AdaptiveLoop
+    participant Store as FeedbackStore
+    participant ADWIN as DriftMonitor
+    participant RT as run_retrain
+    participant Hist as RetrainHistory
+    participant ML as MLflow
+
+    Admin->>FE: resuelve un reporte (fraude / falso positivo)
+    FE->>API: POST /feedback
+    API->>AL: submit_feedback(evento, is_fraud)
+    AL->>Store: append(evento, etiqueta)
+    AL->>ADWIN: update(|riesgo − etiqueta|)
+
+    alt ADWIN detecta cambio
+        Note over AL: se sella ta (alerta) para el indicador Tad
+        AL->>RT: run_retrain(store, campeón, alerted_at)
+        RT->>RT: entrena retador con el vector DEL CAMPEÓN
+        RT->>RT: holdout temporal 70/30 → AUC
+        alt AUC(retador) > AUC(campeón)
+            RT->>RT: respalda scorer.prev.joblib y promueve
+            RT->>ML: champion_auc, challenger_auc, promoted, Tad, drift_event_id + artefacto
+            RT-->>AL: promoted (tp)
+            AL->>Hist: append (numerador del TPM)
+            API->>API: recarga el scorer sin redeploy
+        else no supera al campeón
+            RT->>ML: registra el rechazo
+            RT-->>AL: rejected
+            AL->>Hist: append (denominador del TPM)
+        end
+    else sin cambio
+        AL-->>API: solo se acumula feedback
+    end
+    API-->>FE: n_feedback, drift_detected, resultado del ciclo

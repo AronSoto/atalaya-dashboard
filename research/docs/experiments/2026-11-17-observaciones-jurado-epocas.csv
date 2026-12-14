@@ -1,0 +1,5 @@
+epoca,desde,hasta,accesos,ataques,auprc_campeon,auc_campeon
+antes,0,1499,1500,139,0.4866,0.8871
+despues,1500,2999,1500,146,0.3289,0.8166
+tras_promocion_campeon,1714,2999,1286,120,0.3118,0.8197
+tras_promocion_adaptado,1714,2999,1286,120,0.2965,0.8403

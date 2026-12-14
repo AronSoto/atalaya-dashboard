@@ -1,0 +1,18 @@
+# Reglas de lint del paquete de investigación.
+#
+# Sin este archivo, ruff resolvía la configuración según el directorio desde el que se
+# invocara: en local encontraba `backend/pyproject.toml` como respaldo, y en CI —que corre
+# desde la raíz del repositorio— caía a los defaults de ruff, con otro conjunto de reglas.
+# El mismo código pasaba en una máquina y fallaba en la otra.
+#
+# Se mantiene alineado con `backend/pyproject.toml`; si cambia allí, cambia aquí.
+
+line-length = 100
+target-version = "py311"
+# La raíz del repo: hace que `research.*` sea first-party para el ordenado de imports.
+src = [".."]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "N", "W", "C4", "SIM"]
+# E402 queda activo a propósito: los scripts ejecutables insertan la raíz del repo en
+# sys.path antes de importar, y cada import late lo declara con su `# noqa: E402`.

@@ -1,0 +1,31 @@
+---
+title: Secuencia — Scoring y explicación de un acceso
+---
+sequenceDiagram
+    actor Admin as Administrador
+    participant FE as Consola Atalaya
+    participant API as FastAPI
+    participant Guard as require_auth
+    participant Sc as ModelScorer
+    participant Art as scorer.joblib
+
+    Note over API,Art: El artefacto se carga una vez en el lifespan
+    API->>Art: load_scorer()
+    Art-->>API: modelo + feature_cols + freq_maps
+
+    Admin->>FE: abre el detalle de un usuario
+    FE->>API: POST /score/explain (Bearer JWT)
+    API->>Guard: valida el token
+    alt token inválido o ausente
+        Guard-->>FE: 401 → la consola vuelve al login
+    else token válido
+        API->>Sc: explain(evento)
+        Sc->>Sc: event_to_features (RTT→NaN, freq(country/asn))
+        Sc->>Sc: predict_proba → risk_score
+        Sc->>Sc: TreeSHAP (pred_contribs)
+        Sc->>Sc: país y red + su tasa histórica (risk_index.json)
+        Note right of Sc: sigmoid(base + Σφ) = risk<br/>verificado al 100 % sobre 2 000 eventos
+        Sc-->>API: risk, decisión, contribuciones
+        API-->>FE: 200 + X-Response-Time
+        FE-->>Admin: puntaje, banda y explicación por feature
+    end

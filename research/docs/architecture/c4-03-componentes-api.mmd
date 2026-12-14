@@ -1,0 +1,35 @@
+---
+title: C4 nivel 3 — Componentes del Servicio de ML
+---
+flowchart TB
+    fe["Consola Atalaya"]
+
+    subgraph api["Servicio de ML (FastAPI)"]
+        routes["<b>Rutas</b><br/>scoring · adaptive<br/>metrics · auth · health"]
+        security["<b>require_auth</b><br/>Guard JWT (HTTPBearer)"]
+        scorer["<b>ModelScorer</b><br/>predict_proba + TreeSHAP<br/>+ país y red con su tasa histórica<br/>fallback: HeuristicScorer"]
+        features["<b>event_to_features</b><br/>Puente entrenamiento↔inferencia<br/>RTT→NaN · freq(country, asn)"]
+        loop["<b>AdaptiveLoop</b><br/>Orquesta feedback y reentreno<br/>(lock: serializa el ciclo)"]
+        monitor["<b>DriftMonitor</b><br/>ADWIN sobre el error"]
+        retrainer["<b>run_retrain</b><br/>Champion-challenger<br/>gate estricto AUC >"]
+        history["<b>RetrainHistory</b><br/>JSONL · TPM y Tad"]
+        metrics_svc["<b>metrics_service</b><br/>Sirve los JSON de experimentos<br/>y el índice de riesgo"]
+    end
+
+    art[("scorer.joblib")]
+    mlflow[("MLflow")]
+
+    fe --> routes
+    routes --> security
+    routes --> scorer
+    routes --> loop
+    routes --> metrics_svc
+    scorer --> features
+    loop --> monitor
+    loop --> retrainer
+    loop --> history
+    retrainer --> features
+    retrainer -->|"promueve"| art
+    retrainer --> mlflow
+    scorer -->|"carga"| art
+    scorer -->|"contexto de categoría"| metrics_svc

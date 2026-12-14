@@ -1,0 +1,25 @@
+---
+title: C4 nivel 2 — Contenedores
+---
+flowchart TB
+    admin["<b>Administrador de fraude</b><br/><i>[Persona]</i>"]
+
+    subgraph atalaya["Atalaya"]
+        fe["<b>Consola Atalaya</b><br/><i>[Next.js 15 · React 19]</i><br/>Resumen, usuarios, reportes,<br/>drift y encuesta ISA<br/>sesión validada por middleware"]
+        api["<b>Servicio de ML</b><br/><i>[FastAPI · Python 3.11]</i><br/>/score · /score/explain<br/>/feedback · /adaptive/*<br/>/metrics/* · /metrics/risk-index"]
+        db[("<b>Base operacional</b><br/><i>[PostgreSQL]</i><br/>users · login_events<br/>reports · survey_responses")]
+        art[("<b>Artefacto del modelo</b><br/><i>[joblib + JSON]</i><br/>scorer.joblib: modelo + feature_cols + freq_maps<br/>risk_index.json: umbrales, bandas y<br/>tasa de ataque por país y red")]
+        mlflow[("<b>Registro de modelos</b><br/><i>[MLflow]</i><br/>ato-detection · ato-drift<br/>runtime-retraining")]
+    end
+
+    subgraph research["Investigación (fuera de línea)"]
+        pipeline["<b>Pipeline research/ml</b><br/><i>[Python]</i><br/>features · preprocess · train<br/>drift_suite · experiment"]
+    end
+
+    admin -->|"HTTPS"| fe
+    fe -->|"scoring, explicación, feedback,<br/>métricas [JSON + JWT]"| api
+    fe -->|"usuarios, accesos, reportes,<br/>encuesta [Prisma]"| db
+    api -->|"carga y promueve"| art
+    api -->|"registra cada ciclo<br/>champion-challenger"| mlflow
+    pipeline -->|"exporta"| art
+    pipeline -->|"registra experimentos"| mlflow

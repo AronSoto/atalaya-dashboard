@@ -1,0 +1,7 @@
+# Herramientas de desarrollo y calidad
+-r requirements.txt
+pytest==9.1.1
+httpx2==2.13.1
+ruff==0.16.9
+black==26.5.1
+mypy==2.3.1

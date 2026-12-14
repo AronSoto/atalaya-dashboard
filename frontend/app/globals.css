@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-ui), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-data), ui-monospace, SFMono-Regular, monospace;
+
+  /* ── Superficies ── */
+  --color-canvas: #f4f4f4;
+  --color-surface: #ffffff;
+  --color-surface-2: #ececec;
+
+  /* ── Líneas ── */
+  --color-line: #e2e2e2;
+  --color-line-2: #d6d6d6;
+  --color-line-strong: #7d7d7d;
+
+  /* ── Tinta ── */
+  --color-ink: #0b0b0b;
+  --color-ink-2: #3d3d3d;
+  --color-ink-3: #666666;
+
+  /* ── Acento ── */
+  --color-accent: #0b0b0b;
+  --color-accent-2: #2e2e2e; /* hover: aclara, no oscurece */
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e0e0e0; /* seleccionado; más hundido que surface-2 */
+
+  /* ── Estado ── */
+  --color-ok: #2f6141;
+  --color-ok-bg: #e8f0ea;
+  --color-warn: #7d5c0a;
+  --color-warn-bg: #faf0d8;
+  --color-bad: #93312d;
+  --color-bad-bg: #f9e9e8;
+
+  /* ── Gráficos ── */
+  --color-chart-1: #0b0b0b;
+  --color-chart-2: #4a4a4a;
+  --color-chart-3: #757575;
+  --color-chart-4: #949494;
+  --color-chart-grid: #cfcfcf;
+
+  --color-skeleton: #dcdcdc;
+  --color-overlay: rgba(11, 11, 11, 0.38);
+
+  /* escala tipográfica — seis pasos, ni uno más */
+  --text-2xs: 0.6875rem; /* 11px · microetiquetas, cabeceras de tabla */
+  --text-2xs--line-height: 1.45;
+  --text-xs: 0.75rem; /* 12px · metadatos */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.8125rem; /* 13px · texto de interfaz por defecto */
+  --text-sm--line-height: 1.55;
+  --text-base: 0.9375rem; /* 15px · títulos de panel, énfasis */
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem; /* 20px · títulos de diálogo y sección */
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.875rem; /* 30px · h1 de página y cifras KPI */
+  --text-xl--line-height: 1.15;
+
+  /* tres radios */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  /* sombras */
+  --shadow-panel: 0 1px 2px rgba(11, 11, 11, 0.05);
+  --shadow-pop: 0 10px 30px -8px rgba(11, 11, 11, 0.36);
+  --shadow-modal: 0 24px 60px -16px rgba(11, 11, 11, 0.3);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-2);
+}
+
+/* Foco visible por defecto en TODO lo interactivo. Antes existía un único
+   `focus-visible` en toda la aplicación. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-2);
+  border: 3px solid var(--color-canvas);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-line-strong);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Cifras que no bailan al actualizarse. */
+.font-mono,
+[class*="tabular"] {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer utilities {
+  /* Microetiqueta: mayúsculas con tracking. 11px y color que sí cumple AA
+     (el `.microlabel` anterior era 10px sobre un gris de 3.17:1). */
+  .microlabel {
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+
+  /* Entrada de contenido. Sustituye al componente GSAP `Reveal`: la orquestación
+     de página no justificaba una segunda librería de animación. */
+  .reveal {
+    animation: reveal 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Confirmación en línea: 160 ms. El check animado anterior tardaba 850. */
+  .reveal-fast {
+    animation: reveal-fast 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Aviso inferior. En CSS y solo de entrada: si el desmontaje dependiera de una
+     animación de salida, bastaría con que el navegador pausara el rAF (pestaña
+     en segundo plano) para dejar el aviso clavado en pantalla. */
+  .toast-in {
+    animation: toast-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Plazo del «Deshacer». La duración la pone el componente, con la misma
+     constante que el temporizador, para que no puedan separarse. */
+  .toast-timer {
+    animation: toast-timer linear both;
+  }
+  .reveal-stagger > * {
+    animation: reveal 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .reveal-stagger > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .reveal-stagger > *:nth-child(2) {
+    animation-delay: 55ms;
+  }
+  .reveal-stagger > *:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .reveal-stagger > *:nth-child(4) {
+    animation-delay: 165ms;
+  }
+  .reveal-stagger > *:nth-child(5) {
+    animation-delay: 220ms;
+  }
+  .reveal-stagger > *:nth-child(n + 6) {
+    animation-delay: 275ms;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-fast {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: 0.62;
+  }
+}
+
+/* El scroller real del dashboard es un div interno, no el body: bloquear
+   `body` dejaba el fondo desplazandose por detras del modal. El hueco se
+   reserva siempre para que ocultar la barra no ensanche el contenido. */
+[data-app-scroll] {
+  scrollbar-gutter: stable;
+}
+html[data-modal-open] [data-app-scroll] {
+  overflow: hidden;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Una barra que se vacía de golpe informa menos que ninguna. */
+  .toast-timer {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

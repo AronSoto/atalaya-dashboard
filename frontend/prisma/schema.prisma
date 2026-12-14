@@ -1,0 +1,133 @@
+// Capa de datos de Atalaya (usuarios + casos) — Prisma sobre PostgreSQL.
+// Prisma vive en el frontend Next.js: los Route Handlers (app/api/*) consultan
+// la BD con este cliente; FastAPI se queda con la inferencia ML (/score, /metrics).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Perfil agregado de usuario derivado del RBA (reemplaza el user_profiles.json
+/// precalculado que servía FastAPI). El `risk` por login lo produce el modelo servido.
+model User {
+  id           Int      @id @default(autoincrement())
+  userId       String   @unique @map("user_id")
+  nLogins      Int      @map("n_logins")
+  countries    String[]
+  /// País más frecuente del usuario (de dónde es); el resto son accesos desde otros países.
+  homeCountry  String?  @map("home_country")
+  nCountries   Int      @map("n_countries")
+  devices      String[]
+  failedRate   Float    @map("failed_rate")
+  attackIpRate Float    @map("attack_ip_rate")
+  isAto        Boolean  @map("is_ato")
+  avgRttMs     Float?   @map("avg_rtt_ms")
+  riskMax      Float    @map("risk_max")
+  riskMean     Float    @map("risk_mean")
+  /// Últimos ~6 eventos del usuario: [{time, country, device, success, risk}]
+  recent       Json
+  /// SHAP del login de mayor riesgo (el que define risk_max): {base_value, contributions[]}.
+  /// Coherente con risk_max — sin reconstrucción. Nullable hasta el re-export con SHAP.
+  shap         Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  events LoginEvent[]
+
+  @@index([riskMax])
+  @@index([isAto])
+  @@map("users")
+}
+
+/// Acceso real del dataset RBA, ya puntuado por el modelo servido.
+model LoginEvent {
+  id      Int      @id @default(autoincrement())
+  userId  String   @map("user_id")
+  /// Marca de tiempo original del RBA (2020-2021). No se desplaza a «hoy».
+  time    DateTime
+  country String?
+  device  String?
+  success Boolean
+  /// Riesgo 0-1 que produjo el modelo servido para este acceso.
+  risk    Float
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([time(sort: Desc)])
+  @@index([userId])
+  @@index([risk(sort: Desc)])
+  @@map("login_events")
+}
+
+/// Respuesta al cuestionario de satisfacción del Anexo 2 (19 ítems Likert 1-5 + 3 abiertas).
+/// Fuente del indicador ISA de la dimensión D6 y del alfa de Cronbach del instrumento.
+/// Agrupación por dimensión (matriz de consistencia): D1=1-2 · D2=3-5 · D3=6-8 · D4=9-10 ·
+/// D5=11-13 · D6=14-19. Confidencial: `respondent` es un identificador correlativo, sin el
+/// nombre del participante.
+model SurveyResponse {
+  id         String   @id @default(cuid())
+  respondent String
+  q1         Int
+  q2         Int
+  q3         Int
+  q4         Int
+  q5         Int
+  q6         Int
+  q7         Int
+  q8         Int
+  q9         Int
+  q10        Int
+  q11        Int
+  q12        Int
+  q13        Int
+  q14        Int
+  q15        Int
+  q16        Int
+  q17        Int
+  q18        Int
+  q19        Int
+  open1      String?  @db.Text
+  open2      String?  @db.Text
+  open3      String?  @db.Text
+  /// Piloto simulado del 2026-09-26: se muestra aparte y nunca entra al ISA oficial.
+  simulated  Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("survey_responses")
+}
+
+/// Reporte de fraude generado por el analista desde la máquina de estados (página Usuarios).
+/// Persiste la acción tomada y alimenta la sección de Reportes. Conecta Reportes ↔ acciones
+/// (antes la máquina de estados era local y Alertas era 100% mock).
+model Report {
+  id         Int       @id @default(autoincrement())
+  code       String?   @unique @map("code")
+  /// Un único reporte por cuenta (userId): al reabrir el detalle se reanuda, no se duplica.
+  userId     String    @unique @map("user_id")
+  /// Riesgo del modelo (0..1) en el momento de generar el reporte.
+  riskScore  Float     @map("risk_score")
+  /// Decisión del modelo: allow | step_up | block.
+  decision   String
+  /// Acción del analista: notify | partial | total | false_positive (null mientras está en análisis).
+  action     String?
+  /// Contribuciones SHAP del acceso que originó el caso, congeladas al abrirlo.
+  /// El reporte archivado tiene que poder explicar su propia decisión: `reason` se
+  /// derivaba de cuatro campos sueltos y no miraba las señales del modelo.
+  shap       Json?
+  /// Estado en la cola: investigating (en análisis) | resolved (acción tomada).
+  status     String    @default("investigating")
+  reason     String?
+  country    String?
+  notes      String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  resolvedAt DateTime? @map("resolved_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("reports")
+}

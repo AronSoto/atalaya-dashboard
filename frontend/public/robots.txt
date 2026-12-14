@@ -1,0 +1,3 @@
+# Dashboard interno de detección de fraude — no indexar.
+User-agent: *
+Disallow: /

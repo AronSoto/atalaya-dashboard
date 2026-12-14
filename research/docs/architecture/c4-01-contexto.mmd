@@ -1,0 +1,18 @@
+---
+title: C4 nivel 1 — Contexto del sistema
+---
+flowchart TB
+    admin["<b>Administrador de fraude</b><br/><i>[Persona]</i><br/>Revisa accesos sospechosos y<br/>decide permitir, verificar o bloquear"]
+    cliente["<b>Usuario de la plataforma</b><br/><i>[Persona]</i><br/>Inicia sesión con su cuenta<br/>en un servicio digital"]
+
+    sistema["<b>Atalaya</b><br/><i>[Sistema de software]</i><br/>Puntúa el riesgo de cada login,<br/>vigila su propio desempeño,<br/>se reentrena y explica con SHAP"]
+
+    auth["<b>Plataforma digital</b><br/><i>[Sistema externo]</i><br/>Cualquier servicio con inicio de sesión:<br/>su capa de autenticación emite<br/>los eventos de login"]
+    rba[("<b>RBA dataset</b><br/><i>[Fuente de datos]</i><br/>33M+ logins sintetizados<br/>de un servicio real<br/>Wiefling et al. (2023)")]
+
+    cliente -->|"inicia sesión"| auth
+    auth -->|"evento de login<br/>[JSON/HTTPS]"| sistema
+    sistema -->|"permitir / verificar MFA / bloquear"| auth
+    admin -->|"revisa casos y etiqueta<br/>[navegador]"| sistema
+    sistema -->|"índice de riesgo, explicación SHAP<br/>y trazabilidad para auditoría"| admin
+    rba -.->|"entrenamiento y evaluación<br/>(fuera de línea)"| sistema

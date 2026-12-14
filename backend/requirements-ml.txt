@@ -1,0 +1,13 @@
+# Dependencias de Machine Learning (entrenamiento / experimentos).
+# Se instalan aparte para no inflar la imagen de la API.
+scikit-learn==1.9.1
+xgboost-cpu==3.2.0
+pandas>=2.2,<3  # 3.x sin verificar contra D3 (RBA real)
+numpy==2.4.6
+joblib==1.6.0
+river==0.26.1
+imbalanced-learn>=0.14.2
+optuna>=4.0,<5  # 5.x sin verificar contra el tuning de D3
+mlflow>=3.16
+matplotlib>=3.9
+seaborn>=0.13

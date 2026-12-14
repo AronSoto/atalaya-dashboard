@@ -1,0 +1,7 @@
+freq_cols,features,corrida_original,metrica,publicado,reproducido,identico
+"country,asn",8,2026-08-15T14:55:23+00:00,auprc,0.4845532343024732,0.48165728318045625,False
+"country,asn",8,2026-08-15T14:55:23+00:00,auc_roc,0.8906136580489805,0.8896113218092757,False
+"country,asn",8,2026-08-15T14:55:23+00:00,recall_at_fpr_1pct,0.20932922127987663,0.20528141865844257,False
+"country,device_type,browser,os,asn",11,2026-08-15T14:09:09+00:00,auprc,0.4868357025494908,0.48441909186915966,False
+"country,device_type,browser,os,asn",11,2026-08-15T14:09:09+00:00,auc_roc,0.8956597264323876,0.8952243963117554,False
+"country,device_type,browser,os,asn",11,2026-08-15T14:09:09+00:00,recall_at_fpr_1pct,0.19911333847340015,0.19834232845026986,False

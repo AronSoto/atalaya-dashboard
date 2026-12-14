@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+build
+.git
+.gitignore
+.env.local
+.env*.local
+Dockerfile
+.dockerignore
+npm-debug.log*
+*.md

@@ -1,0 +1,30 @@
+# Ignores autocontenidos del backend.
+# (El .gitignore raíz ya cubre estos patrones de forma global; este existe
+#  para que el módulo backend/ sea portable y autoexplicativo por sí solo.)
+
+# Entorno virtual
+.venv/
+venv/
+
+# Variables de entorno (los *.example sí se versionan)
+.env
+.env.*
+!*.example
+
+# Cachés de Python y herramientas
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Artefactos de modelos / MLflow generados localmente
+mlruns/
+*.pkl
+*.pt
+*.joblib
+
+# Estado de runtime del loop adaptativo (regenerable)
+app/data/feedback.jsonl
+app/data/retrain_history.jsonl

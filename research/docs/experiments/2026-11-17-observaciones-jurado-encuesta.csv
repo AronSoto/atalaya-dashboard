@@ -1,0 +1,8 @@
+bloque,nombre,items,k,n,suma_xi,isa_pct,alfa,feldt_ic95_inf,feldt_ic95_sup
+global,19 ítems,1-19,19,12,893,78.33,0.8255,0.6408,0.9402
+d1,Monitoreo de concept drift,1-2,2,12,92,76.67,0.66,-0.1811,0.9021
+d2,Reentrenamiento automático,3-5,3,12,145,80.56,0.6571,0.0923,0.8927
+d3,Desempeño predictivo,6-8,3,12,138,76.67,0.5565,-0.174,0.8613
+d4,Recuperación ante drift,9-10,2,12,87,72.5,0.7306,0.0642,0.9224
+d5,Viabilidad operativa,11-13,3,12,147,81.67,0.7664,0.3818,0.9269
+d6,Soporte a la decisión (explicabilidad),14-19,6,12,284,78.89,0.5864,0.0747,0.8628
