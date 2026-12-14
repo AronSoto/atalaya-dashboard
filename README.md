@@ -14,11 +14,98 @@ detecta un cambio y explica cada decisión con SHAP al administrador de fraude. 
 estima si el acceso procede de una IP atacante; qué significa cada banda y con qué umbrales decide
 está medido en `research/docs/experiments/2026-09-26-indice-de-riesgo.md`.
 
+<p align="center">
+  <img src="research/docs/figures/fig-consola-01-resumen.png" width="760"
+       alt="Pantalla de resumen de la consola Atalaya: accesos evaluados, riesgo promedio, accesos recientes con su decisión, calidad de los modelos y casos resueltos">
+  <br>
+  <sub>Resumen de la consola: cada acceso llega con su índice de riesgo y la decisión del modelo.</sub>
+</p>
+
 > 📄 La documentación técnica vive en [backend/Backend.md](backend/Backend.md) y
 > [frontend/Frontend.md](frontend/Frontend.md). El plan de tesis y la guía de redacción son
 > documentos de trabajo locales en `.claude/` (no versionados).
 
+## Cómo funciona
+
+![Proceso actual con reglas fijas frente al proceso propuesto con Atalaya: índice de riesgo en línea con explicación SHAP, decisión del administrador y bucle MAPE-K de reentrenamiento](research/docs/figures/tesis-v3/fig-proceso-actual-propuesto.png)
+
+Con reglas fijas, nada avisa cuando la regla deja de funcionar y el administrador reconstruye a
+mano el motivo de cada alerta. Atalaya puntúa cada inicio de sesión en línea, lo ubica en una banda
+(permitir, verificar con MFA o bloquear) y lo explica con SHAP. El administrador decide con esa
+explicación, y su etiqueta alimenta un bucle MAPE-K: ADWIN vigila el error del modelo, un retador
+se entrena con la retroalimentación y solo se promueve si supera al campeón.
+
+## Resultados
+
+Medidos sobre el [RBA dataset](https://github.com/das-group/rba-dataset). Cada cifra sale de un
+experimento fechado en [`research/docs/experiments/`](research/docs/experiments/), y
+[`research/docs/trazabilidad-dimensiones.md`](research/docs/trazabilidad-dimensiones.md) dice de cuál.
+
+**Desempeño predictivo.** XGBoost supera a LSTM y al Autoencoder: AUPRC 0,485 frente a una
+prevalencia de 0,087, y AUC-ROC 0,891. Por eso es el modelo que se sirve.
+
+![Curvas de precisión-recuperación y ROC de XGBoost, LSTM y Autoencoder](research/docs/figures/tesis-v3/fig-d3-curvas.png)
+
+**Recuperación ante drift.** En el experimento controlado, con un cambio inducido en el evento
+15 000, ADWIN alerta en el 16 000, el reentrenamiento entra en el 21 000 y el sistema adaptativo
+vuelve al 95 % del AUPRC previo en el 24 000 (TR = 9 000 eventos); el modelo estático no vuelve al
+objetivo. Con el drift natural del RBA, el reentrenamiento en runtime no mejoró el AUPRC
+([`2026-11-17-observaciones-jurado.md`](research/docs/experiments/2026-11-17-observaciones-jurado.md) §2.3).
+
+![AUPRC por ventana del modelo estático frente al sistema adaptativo, con el cambio inducido, la alerta ADWIN, el reentrenamiento y la recuperación del 95 %](research/docs/figures/tesis-v3/fig-d4-drift-estatico-vs-adaptativo.png)
+
+**Viabilidad operativa.** `/score` responde con un P95 de 13 ms y 184,3 peticiones por segundo a
+25 usuarios concurrentes, frente a un criterio de 100 ms. A 40 usuarios, el P95 es de 17 ms y el
+throughput de 292 req/s.
+
+![Latencia P50, P95 y P99 y throughput de /score con 1, 10, 25 y 40 usuarios concurrentes](research/docs/figures/tesis-v3/fig-d5-latencia-vs-concurrencia.png)
+
+**Índice de riesgo.** Con los umbrales 0,73 y 0,83, el 71,3 % de los accesos se permite (2,5 % de
+ataques en esa banda), el 25,4 % pide verificación con MFA (30,0 %) y el 3,3 % se bloquea (63,0 %).
+El país y la red (ASN) de la IP son las señales que más pesan en la explicación.
+
+![Porcentaje de accesos y tasa de ataque en cada banda del índice, con el punto de operación vigente frente a umbrales fijos](research/docs/figures/tesis-v3/fig-d6-indice-bandas.png)
+
+![Peso global de cada señal según SHAP y calibración del índice por decil](research/docs/figures/tesis-v3/fig-d6-indice-senales.png)
+
+**Soporte a la decisión.** Las explicaciones SHAP reconstruyen el índice en el 100 % de 2 000
+eventos, y el cuestionario aplicado a 12 personas dio un índice de satisfacción (ISA) de 78,33 %,
+con α de Cronbach 0,826.
+
+## La consola
+
+<table>
+  <tr>
+    <td width="50%"><img src="research/docs/figures/fig-consola-06-caso-shap.png"
+      alt="Ficha de una cuenta con la explicación SHAP del acceso: qué señales suben el riesgo y cuánto"></td>
+    <td width="50%"><img src="research/docs/figures/fig-consola-03-drift.png"
+      alt="Monitoreo de concept drift: modelo estático frente al adaptativo y estado del loop en runtime"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Por qué este riesgo:</b> las señales que suben o bajan el índice, con su tasa histórica de ataque.</sub></td>
+    <td><sub><b>Concept drift:</b> estático frente a adaptativo y el escenario de adaptación en runtime.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="research/docs/figures/fig-consola-04-reportes.png"
+      alt="Cola de reportes con el riesgo, la decisión, la acción y el motivo de cada caso"></td>
+    <td><img src="research/docs/figures/fig-consola-07-acta-reporte.png"
+      alt="Acta de un reporte: qué se detectó, por qué, qué se decidió y qué aprendió el modelo"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Reportes:</b> cada caso con su decisión, acción y motivo.</sub></td>
+    <td><sub><b>Acta del caso:</b> detectado, por qué, decidido y aprendido.</sub></td>
+  </tr>
+</table>
+
+Los identificadores de cuenta salen difuminados. El resto de las figuras y cómo se regeneran está en
+[`research/docs/figures/2026-08-22-indice-figuras.md`](research/docs/figures/2026-08-22-indice-figuras.md).
+
 ## Arquitectura
+
+<p align="center">
+  <img src="research/docs/architecture/c4-02-contenedores.png" width="620"
+       alt="Diagrama C4 de contenedores: consola Next.js, servicio de ML en FastAPI, PostgreSQL, artefacto del modelo, MLflow y pipeline de investigación">
+</p>
 
 ```
 Next.js (consola) ──HTTP + JWT──> FastAPI (servicio de ML)   /score · /score/explain · /feedback
